@@ -1,4 +1,4 @@
-import { ActivityClock, activeMappings, computeActivities, filterDiscordActivities, SOCKET_PREFIX } from "../core/activity";
+import { ActivityClock, activeMappings, appNamesReplacedBy, computeActivities, filterDiscordActivities, SOCKET_PREFIX } from "../core/activity";
 import { normalizeSettings, type Settings } from "../core/settings";
 import type { DesiredActivity, DiscordActivity, Playback } from "../core/types";
 import {
@@ -222,7 +222,10 @@ export default class CustomPresence {
     const filter = (list: DiscordActivity[]) => {
       const replacedGameNames = this.settings.paused
         ? []
-        : activeMappings(this.settings.mappings, getRunningGames()).map(({ game }) => game.name).filter(Boolean);
+        : [
+            ...activeMappings(this.settings.mappings, getRunningGames()).map(({ game }) => game.name).filter(Boolean),
+            ...appNamesReplacedBy(this.sent.keys()),
+          ];
       return filterDiscordActivities(list, { spotifyEnabled: this.settings.integrations.spotify, replacedGameNames, ours: this.ours });
     };
     BdApi.Patcher.after(PLUGIN, store, "getActivities", (_this, _args, ret) => (Array.isArray(ret) ? filter(ret) : ret));

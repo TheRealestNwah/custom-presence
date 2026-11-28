@@ -26,9 +26,9 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 | Integration | Activity | Line 1 | Line 2 | Button |
 |---|---|---|---|---|
 | YouTube | Watching YouTube | video title | channel | Watch |
-| YouTube Music | Listening | song | artist | — |
+| YouTube Music | Listening to *artist* | song | artist | — |
 | Twitch | Watching Twitch | streamer | category/game | Watch stream |
-| Plex | Watching *show/movie* | S2E5 · episode title | — | — |
+| Plex | Watching *show/movie* (hides Discord's own "Playing Plex") | S2E5 · episode title | — | — |
 | Plexamp | Listening to Plexamp | track | artist — album | — |
 | Spotify | Discord's native connection; plugin only toggles it | | | |
 

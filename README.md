@@ -3,8 +3,8 @@
 A [BetterDiscord](https://betterdiscord.app) plugin that shows what you're really doing on your Discord profile:
 
 - **Any program as a game or other activity.** Open Prism Launcher and your profile says *Playing Minecraft*. Link to a game Discord already knows for its real name and icon.
-- **Watching:** YouTube and Twitch (in Waterfox), Plex (desktop app).
-- **Listening:** YouTube Music (in Waterfox), Plexamp, and a switch for Discord's own Spotify activity.
+- **Watching:** YouTube and Twitch (in Firefox or Waterfox), Plex (desktop app).
+- **Listening:** YouTube Music (in Firefox or Waterfox), Plexamp, and a switch for Discord's own Spotify activity.
 - **Every integration has its own toggle**, and **Pause All** (in the channel header, next to pins and the member list) hides everything at once. Right-click it to open the plugin settings.
 
 Several activities can show at once. Paused videos and songs disappear straight away.
@@ -29,7 +29,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 
 - Discord with [BetterDiscord](https://betterdiscord.app) installed
 - [Node.js](https://nodejs.org) 20 or newer (to build, and to run the browser helper)
-- Waterfox, for YouTube, YouTube Music and Twitch
+- Firefox or Waterfox (or another Firefox-based browser), for YouTube, YouTube Music and Twitch
 - A Plex account, for Plex and Plexamp
 
 ## Build
@@ -64,19 +64,19 @@ Discord only shows a picture for an activity that belongs to a Discord applicati
 
 While the program runs, the Mapping's activity replaces the one Discord would normally show for it.
 
-## YouTube, YouTube Music and Twitch (Waterfox)
+## YouTube, YouTube Music and Twitch (Firefox or Waterfox)
 
-The browser part has two pieces: a small Waterfox extension that reads what your tabs are playing, and a helper that Waterfox starts to pass that on to Discord. Private windows are always ignored.
+The browser part has two pieces: a small browser extension that reads what your tabs are playing, and a helper that the browser starts to pass that on to Discord. Private windows are always ignored.
 
 1. Install the helper (once):
    ```powershell
    powershell -ExecutionPolicy Bypass -File dist\helper\install.ps1
    ```
-   It copies the helper to `%LOCALAPPDATA%\CustomPresence` and registers it with Waterfox. `-Uninstall` removes it.
+   It copies the helper to `%LOCALAPPDATA%\CustomPresence` and registers it with both Firefox and Waterfox. `-Uninstall` removes it.
 2. Install the extension. It isn't signed by Mozilla, so either:
-   - **Try it now:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist\extension\manifest.json` (gone when Waterfox restarts), or
-   - **Keep it:** in `about:config` set `xpinstall.signatures.required` to `false`, zip the *contents* of `dist\extension` into `custom-presence.xpi`, then drag it into Waterfox.
-3. Restart Waterfox. The plugin settings should show **Browser helper: connected** once a YouTube or Twitch tab is open.
+   - **Try it now (any Firefox-based browser):** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist\extension\manifest.json` (gone when the browser restarts), or
+   - **Keep it:** in `about:config` set `xpinstall.signatures.required` to `false`, then drag `custom-presence.xpi` (from the release zip, or `npm run package`) into the browser. This works in Waterfox, Firefox Developer Edition, Nightly and ESR. Regular Firefox ignores that setting, so there you'd load it as a temporary add-on after each restart.
+3. Restart the browser. The plugin settings should show **Browser helper: connected** once a YouTube or Twitch tab is open.
 
 ## Plex and Plexamp
 
@@ -90,7 +90,7 @@ The browser part has two pieces: a small Waterfox extension that reads what your
 | --- | --- |
 | A Mapping does nothing | The program must be in Registered Games and the exe name must match (case doesn't matter). |
 | No picture on a custom activity | Set the Discord Application ID (see above), or link a Known Game. |
-| Browser helper: not running | Run `install.ps1` again, make sure Node is installed, restart Waterfox. |
+| Browser helper: not running | Run `install.ps1` again, make sure Node is installed, restart the browser. |
 | Plex shows nothing | Tick the player under This PC, and check the Plex integration is on. |
 | Pause button missing | Discord changed its layout; Pause All is still in the plugin settings. Please open an issue. |
 

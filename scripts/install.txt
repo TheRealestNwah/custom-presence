@@ -6,7 +6,7 @@ Windows only. Using BetterDiscord is against Discord's Terms of Service; use it 
 What's in this zip
 ------------------
   CustomPresence.plugin.js   the BetterDiscord plugin
-  custom-presence.xpi        the Waterfox extension (for YouTube, YouTube Music, Twitch)
+  custom-presence.xpi        the Firefox/Waterfox extension (for YouTube, YouTube Music, Twitch)
   helper\                    the browser helper the extension talks to
   install.txt                this file
 
@@ -19,22 +19,25 @@ What's in this zip
 
   Programs as games, Plex, Plexamp and the Spotify switch only need this step.
 
-2. YouTube, YouTube Music and Twitch (Waterfox)
------------------------------------------------
+2. YouTube, YouTube Music and Twitch (Firefox or Waterfox)
+----------------------------------------------------------
   a) Install the helper (once). Needs Node.js 20 or newer (https://nodejs.org).
      Open PowerShell in the helper folder from this zip and run:
 
        powershell -ExecutionPolicy Bypass -File install.ps1
 
-     It copies the helper to %LOCALAPPDATA%\CustomPresence and registers it with Waterfox.
+     It copies the helper to %LOCALAPPDATA%\CustomPresence and registers it with Firefox and Waterfox.
      To remove it later, run the same command with -Uninstall at the end.
 
   b) Install the extension. It isn't signed by Mozilla, so first:
-       - open about:config in Waterfox
+       - open about:config in the browser
        - set xpinstall.signatures.required to false
      Then open the add-ons page (Ctrl+Shift+A) and drag custom-presence.xpi onto it. Click Add.
+     This works in Waterfox, Firefox Developer Edition, Nightly and ESR. Regular Firefox
+     ignores that setting: there, open about:debugging#/runtime/this-firefox, click
+     "Load Temporary Add-on" and pick custom-presence.xpi (needed again after each restart).
 
-  c) Restart Waterfox and open a YouTube or Twitch tab. The plugin settings should say
+  c) Restart the browser and open a YouTube or Twitch tab. The plugin settings should say
      "Browser helper: connected".
 
 3. Plex and Plexamp

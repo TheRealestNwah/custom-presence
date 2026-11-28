@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ActivityClock, computeActivities, filterDiscordActivities, playbackActivity, YOUTUBE_LOGO } from "../src/core/activity";
+import { ActivityClock, appNamesReplacedBy, computeActivities, filterDiscordActivities, playbackActivity, YOUTUBE_LOGO } from "../src/core/activity";
 import { defaultSettings, normalizeSettings, type Settings } from "../src/core/settings";
 import { ActivityType, type Mapping, type Playback } from "../src/core/types";
 
@@ -204,6 +204,29 @@ describe("playbackActivity layouts", () => {
   it("falls back to application id 0 so Discord keeps the activity", () => {
     expect(playbackActivity(yt, s, 0).activity.application_id).toBe("0");
     expect(playbackActivity(yt, settings({ customAppId: "999" }), 0).activity.application_id).toBe("999");
+  });
+});
+
+describe("playbackActivity names", () => {
+  it("names a YouTube Music activity after the artist, so the member list shows it", () => {
+    const song: Playback = { integration: "youtubeMusic", key: "s", playing: true, title: "Panda", subtitle: "Joyner Lucas" };
+    expect(playbackActivity(song, settings(), 0).activity).toMatchObject({ name: "Joyner Lucas", details: "Panda", state: "Joyner Lucas" });
+    expect(playbackActivity({ ...song, subtitle: undefined }, settings(), 0).activity.name).toBe("YouTube Music");
+  });
+
+  it("names a Plex activity after the movie or show", () => {
+    const movie: Playback = { integration: "plex", key: "m", playing: true, title: "Dune", showTitle: "Dune", extra: "2021" };
+    expect(playbackActivity(movie, settings(), 0).activity).toMatchObject({ name: "Dune", details: "2021" });
+    const ep: Playback = { integration: "plex", key: "e", playing: true, title: "Pilot", showTitle: "Lost", season: 1, episode: 1 };
+    expect(playbackActivity(ep, settings(), 0).activity).toMatchObject({ name: "Lost", details: "S1E1 · Pilot" });
+  });
+});
+
+describe("appNamesReplacedBy", () => {
+  it("hides Discord's detected Plex apps only while a Plex activity shows", () => {
+    expect(appNamesReplacedBy(["custom-presence:plex"])).toContain("Plex");
+    expect(appNamesReplacedBy(["custom-presence:plexamp"])).toContain("Plexamp");
+    expect(appNamesReplacedBy(["custom-presence:youtube"])).toEqual([]);
   });
 });
 

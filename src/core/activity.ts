@@ -134,7 +134,8 @@ export function playbackActivity(p: Playback, settings: Settings, start: number,
       );
       break;
     case "youtubeMusic":
-      activity = { ...base, name: "YouTube Music", type: ActivityType.Listening, details: p.title, details_url: p.url, state: p.subtitle, state_url: p.subtitleUrl };
+      // The name is what the member list shows ("Listening to <artist>"), so use the artist.
+      activity = { ...base, name: p.subtitle || "YouTube Music", type: ActivityType.Listening, details: p.title, details_url: p.url, state: p.subtitle, state_url: p.subtitleUrl };
       break;
     case "twitch":
       activity = withButton(
@@ -217,6 +218,20 @@ export function computeActivities(input: ComputeInput, clock: ActivityClock): De
 
   clock.keepOnly(out.map((d) => d.socketId));
   return sortByPriority(out);
+}
+
+/**
+ * Names Discord's game detection gives the Plex apps. While the plugin shows its own Plex or
+ * Plexamp activity, Discord's "Playing Plex" would only repeat it without the title.
+ */
+const PLEX_APP_NAMES = ["Plex", "Plex HTPC", "Plex Media Player", "Plexamp"];
+
+/** Discord-detected app names that the plugin's current activities (by socket id) stand in for. */
+export function appNamesReplacedBy(socketIds: Iterable<string>): string[] {
+  for (const id of socketIds) {
+    if (id === `${SOCKET_PREFIX}:plex` || id === `${SOCKET_PREFIX}:plexamp`) return PLEX_APP_NAMES;
+  }
+  return [];
 }
 
 export interface FilterContext {

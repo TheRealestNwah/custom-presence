@@ -18,7 +18,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | Programs as games (Mappings) | ✅ Tested and working |
 | YouTube Music | ✅ Tested and working: the member list shows the artist, and it keeps showing while you browse other pages |
 | Twitch | ✅ Tested and working: streamer, category, and time since the stream went live |
-| Plex | ✅ Tested and working |
+| Plex | ✅ Tested and working, including the progress bar |
 | Plexamp | Not tested yet |
 | Spotify switch | Not tested yet |
 

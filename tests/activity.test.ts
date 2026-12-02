@@ -196,6 +196,20 @@ describe("playbackActivity layouts", () => {
     expect(run(40000)).toEqual({ start: 40000, end: 100000 });
   });
 
+  it("progress: Plex absorbs stale positions, moves to an earlier reading, and follows a seek", () => {
+    const clock = new ActivityClock();
+    const plex: Playback = { integration: "plex", key: "10", playing: true, title: "Film", durationMs: 60000 };
+    const run = (startedAt: number) =>
+      computeActivities({ settings: s, runningGames: [], playbacks: [{ ...plex, startedAt }], now: 0 }, clock)[0]!.activity.timestamps;
+    expect(run(10000)).toEqual({ start: 10000, end: 70000 });
+    // The player hasn't reported for 8s, so the position looks 8s behind: keep the bar where it is.
+    expect(run(18000)).toEqual({ start: 10000, end: 70000 });
+    // A fresher report shows the bar was a little behind.
+    expect(run(7000)).toEqual({ start: 7000, end: 67000 });
+    // Skipping 30s forward is a seek.
+    expect(run(37000)).toEqual({ start: 37000, end: 97000 });
+  });
+
   it("Own Channel shows no progress bar", () => {
     const d = playbackActivity({ ...yt, startedAt: 1000, durationMs: 60000 }, settings({ youtubeOwnChannel: true }), 5);
     expect(d.activity.timestamps).toEqual({ start: 5 });

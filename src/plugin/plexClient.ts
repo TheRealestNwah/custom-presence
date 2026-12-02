@@ -87,7 +87,7 @@ export async function fetchPlexPlaybacks(plex: PlexSettings, fallbackImages: { p
     const id = m.Player?.machineIdentifier;
     if (id && !seenPlayers.has(id)) seenPlayers.set(id, { id, name: m.Player?.title ?? id, product: m.Player?.product });
   }
-  const playbacks = parseSessions(json, plex.thisPcDevices);
+  const playbacks = parseSessions(json, plex.thisPcDevices, Date.now());
   for (const p of playbacks) {
     const item = items.find((m) => (m.ratingKey ?? m.guid ?? m.title) === p.key);
     const guid = item && artworkGuid(item);

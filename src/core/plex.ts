@@ -14,11 +14,22 @@ interface PlexSessionItem {
   guid?: string;
   parentGuid?: string;
   grandparentGuid?: string;
+  /** Position in the item, in ms. Players report it every few seconds, so it can lag a little. */
+  viewOffset?: number;
+  /** Length of the item, in ms. */
+  duration?: number;
   Player?: { machineIdentifier?: string; state?: string; product?: string; title?: string };
 }
 
+/** Where the item would have started, so Discord can draw a progress bar. Empty when Plex doesn't say. */
+function timing(m: PlexSessionItem, now: number): Pick<Playback, "startedAt" | "durationMs"> {
+  const { viewOffset, duration } = m;
+  if (typeof viewOffset !== "number" || typeof duration !== "number" || !(duration > 0) || !(viewOffset >= 0)) return {};
+  return { startedAt: now - Math.min(viewOffset, duration), durationMs: duration };
+}
+
 /** Turn a /status/sessions response into Playbacks, keeping only players that are This PC. */
-export function parseSessions(json: unknown, thisPcDevices: string[]): Playback[] {
+export function parseSessions(json: unknown, thisPcDevices: string[], now: number): Playback[] {
   const items = ((json as { MediaContainer?: { Metadata?: PlexSessionItem[] } })?.MediaContainer?.Metadata ?? []);
   const allowed = new Set(thisPcDevices);
   const out: Playback[] = [];
@@ -32,6 +43,7 @@ export function parseSessions(json: unknown, thisPcDevices: string[]): Playback[
         integration: "plex",
         key,
         playing,
+        ...timing(m, now),
         title: m.title ?? "",
         showTitle: m.grandparentTitle,
         season: m.parentIndex,
@@ -42,6 +54,7 @@ export function parseSessions(json: unknown, thisPcDevices: string[]): Playback[
         integration: "plex",
         key,
         playing,
+        ...timing(m, now),
         title: m.title ?? "",
         showTitle: m.title,
         extra: m.year ? String(m.year) : undefined,
@@ -51,6 +64,7 @@ export function parseSessions(json: unknown, thisPcDevices: string[]): Playback[
         integration: "plexamp",
         key,
         playing,
+        ...timing(m, now),
         title: m.title ?? "",
         subtitle: m.originalTitle ?? m.grandparentTitle,
         extra: m.parentTitle,

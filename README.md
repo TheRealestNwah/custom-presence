@@ -22,7 +22,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | Plexamp | ✅ Tested and working |
 | Spotify switch | ✅ Tested and working |
 | Update notice | Not tested yet: it can only show once a newer release exists |
-| Setup (`CustomPresence-Setup.exe`) | Not tested yet |
+| Setup (`CustomPresence-Setup.exe`) | ✅ Tested and working: installs the plugin. The browser extension and helper haven't been checked through the setup yet |
 
 > Windows only. Using BetterDiscord (any client mod) is against Discord's Terms of Service. Use it at your own risk.
 > See [AI disclosure](#ai-disclosure).

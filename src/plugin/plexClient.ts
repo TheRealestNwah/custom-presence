@@ -79,7 +79,7 @@ async function artworkFor(clientId: string, token: string, guid: string): Promis
 }
 
 /** What This PC is playing on the Plex server right now, with public artwork when Plex has it. */
-export async function fetchPlexPlaybacks(plex: PlexSettings, fallbackImages: { plex?: string; plexamp?: string }): Promise<Playback[]> {
+export async function fetchPlexPlaybacks(plex: PlexSettings): Promise<Playback[]> {
   if (!plex.token || !plex.serverUri) return [];
   const json = await getJson(`${plex.serverUri}/status/sessions`, plex.clientId, plex.token);
   const items = sessionItems(json);
@@ -91,7 +91,7 @@ export async function fetchPlexPlaybacks(plex: PlexSettings, fallbackImages: { p
   for (const p of playbacks) {
     const item = items.find((m) => (m.ratingKey ?? m.guid ?? m.title) === p.key);
     const guid = item && artworkGuid(item);
-    p.imageUrl = (guid && (await artworkFor(plex.clientId, plex.token, guid))) || fallbackImages[p.integration as "plex" | "plexamp"];
+    p.imageUrl = (guid && (await artworkFor(plex.clientId, plex.token, guid))) || undefined;
   }
   return playbacks;
 }

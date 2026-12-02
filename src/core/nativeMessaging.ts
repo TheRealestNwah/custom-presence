@@ -21,28 +21,6 @@ export function encodeFrame(message: unknown): Uint8Array {
   return out;
 }
 
-/** Collects stdin chunks and yields complete messages. */
-export class FrameDecoder {
-  private buf = new Uint8Array(0);
-
-  push(chunk: Uint8Array): unknown[] {
-    const merged = new Uint8Array(this.buf.length + chunk.length);
-    merged.set(this.buf);
-    merged.set(chunk, this.buf.length);
-    this.buf = merged;
-
-    const out: unknown[] = [];
-    while (this.buf.length >= 4) {
-      const len = new DataView(this.buf.buffer, this.buf.byteOffset, 4).getUint32(0, true);
-      if (this.buf.length < 4 + len) break;
-      const body = this.buf.subarray(4, 4 + len);
-      out.push(JSON.parse(new TextDecoder().decode(body)));
-      this.buf = this.buf.slice(4 + len);
-    }
-    return out;
-  }
-}
-
 export function isPlaybackMessage(m: unknown): m is PlaybackMessage {
   return !!m && typeof m === "object" && (m as PlaybackMessage).type === "playback" && Array.isArray((m as PlaybackMessage).items);
 }

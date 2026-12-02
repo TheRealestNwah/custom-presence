@@ -31,6 +31,13 @@ describe("parseLatestRelease", () => {
     expect(parseLatestRelease(release)).toEqual({ version: "1.1.0", url: release.html_url });
   });
 
+  it("links straight to the setup exe when the release has one", () => {
+    const exe = "https://github.com/TheRealestNwah/custom-presence/releases/download/v1.1.0/CustomPresence-Setup.exe";
+    const assets = [{ name: "CustomPresence.plugin.js", browser_download_url: "https://github.com/TheRealestNwah/custom-presence/releases/download/v1.1.0/CustomPresence.plugin.js" }, { name: "CustomPresence-Setup.exe", browser_download_url: exe }];
+    expect(parseLatestRelease({ ...release, assets })?.url).toBe(exe);
+    expect(parseLatestRelease({ ...release, assets: [{ name: "CustomPresence-Setup.exe", browser_download_url: "https://evil.example/x.exe" }] })?.url).toBe(release.html_url);
+  });
+
   it("only links to this repo's releases", () => {
     expect(parseLatestRelease({ ...release, html_url: "https://evil.example/download" })?.url).toBe("https://github.com/TheRealestNwah/custom-presence/releases/latest");
   });

@@ -1,12 +1,15 @@
 /** GitHub's latest published release (drafts and pre-releases are never "latest"). */
 export const LATEST_RELEASE_API = "https://api.github.com/repos/TheRealestNwah/custom-presence/releases/latest";
 const RELEASES_PAGE = "https://github.com/TheRealestNwah/custom-presence/releases/";
+/** The installer asset; the notice downloads it directly when a release has one. */
+export const SETUP_ASSET = "CustomPresence-Setup.exe";
 
 /** Ask GitHub at most this often. */
 export const UPDATE_CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
 
 export interface Release {
   version: string;
+  /** The setup exe's download link, or the release page if the release has no setup exe. */
   url: string;
 }
 
@@ -26,12 +29,15 @@ export function isNewer(latest: string, current: string): boolean {
   return !a.pre && b.pre;
 }
 
-/** Read GitHub's /releases/latest response. The link must stay on this repo's releases page. */
+/** Read GitHub's /releases/latest response. Links must stay on this repo's releases. */
 export function parseLatestRelease(json: unknown): Release | null {
   if (!json || typeof json !== "object") return null;
-  const r = json as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown };
+  const r = json as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown; assets?: unknown };
   if (r.draft || r.prerelease || typeof r.tag_name !== "string" || !parse(r.tag_name)) return null;
-  const url = typeof r.html_url === "string" && r.html_url.startsWith(RELEASES_PAGE) ? r.html_url : `${RELEASES_PAGE}latest`;
+  const assets = Array.isArray(r.assets) ? (r.assets as { name?: unknown; browser_download_url?: unknown }[]) : [];
+  const setup = assets.find((a) => a?.name === SETUP_ASSET)?.browser_download_url;
+  const page = typeof r.html_url === "string" && r.html_url.startsWith(RELEASES_PAGE) ? r.html_url : `${RELEASES_PAGE}latest`;
+  const url = typeof setup === "string" && setup.startsWith(`${RELEASES_PAGE}download/`) ? setup : page;
   return { version: r.tag_name.replace(/^v/, ""), url };
 }
 

@@ -145,7 +145,7 @@ export default class CustomPresence {
     let next: Playback[] = [];
     if (!this.settings.paused && (i.plex || i.plexamp)) {
       try {
-        next = await fetchPlexPlaybacks(this.settings.plex, {});
+        next = await fetchPlexPlaybacks(this.settings.plex);
       } catch (e) {
         BdApi.Logger.warn(PLUGIN, "Plex poll failed", e);
       }

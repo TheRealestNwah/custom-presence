@@ -113,6 +113,8 @@ const pad = (n: number) => String(n);
 
 /** Own Channel mode's image when the channel's avatar isn't known. */
 export const YOUTUBE_LOGO = "https://www.youtube.com/img/desktop/yt_1200.png";
+/** Plex and Plexamp image when Plex has no public artwork (e.g. personal media). Plexamp has no public logo. */
+export const PLEX_LOGO = "https://www.plex.tv/wp-content/themes/plex/assets/img/favicons/plex-180.png";
 const OWN_CHANNEL_KEY = "own-channel";
 
 /** Own Channel mode: say "Watching YouTube" and show the user's channel, never the video. */
@@ -179,7 +181,7 @@ export function playbackActivity(p: Playback, settings: Settings, start: number,
   return {
     socketId: `${SOCKET_PREFIX}:${p.integration}`,
     activity: clean(activity),
-    imageUrl: p.imageUrl,
+    imageUrl: p.imageUrl ?? (p.integration === "plex" || p.integration === "plexamp" ? PLEX_LOGO : undefined),
     imageLink: p.url,
   };
 }

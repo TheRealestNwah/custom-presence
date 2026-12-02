@@ -10,7 +10,7 @@ const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const banner = `/**
  * @name CustomPresence
  * @author TheRealestNwah
- * @description Show any program as a game, plus YouTube, Twitch, Plex and Plexamp activity. Each one toggleable.
+ * @description Show any program as a game, plus YouTube, YouTube Music, Twitch, Plex and Plexamp activity. Each one toggleable.
  * @version ${pkg.version}
  * @source https://github.com/TheRealestNwah/custom-presence
  * @website https://github.com/TheRealestNwah/custom-presence

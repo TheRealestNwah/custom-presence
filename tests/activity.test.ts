@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ActivityClock, appNamesReplacedBy, computeActivities, filterDiscordActivities, playbackActivity, YOUTUBE_LOGO } from "../src/core/activity";
+import { ActivityClock, appNamesReplacedBy, computeActivities, filterDiscordActivities, playbackActivity, PLEX_LOGO, YOUTUBE_LOGO } from "../src/core/activity";
 import { defaultSettings, normalizeSettings, type Settings } from "../src/core/settings";
 import { ActivityType, type Mapping, type Playback } from "../src/core/types";
 
@@ -135,6 +135,14 @@ describe("playbackActivity layouts", () => {
   it("Plexamp: named after the artist, track and artist — album", () => {
     expect(playbackActivity(track, s, 0).activity).toMatchObject({ name: "Artist", type: ActivityType.Listening, details: "Song", state: "Artist — Album" });
     expect(playbackActivity({ ...track, subtitle: undefined }, s, 0).activity).toMatchObject({ name: "Plexamp", state: "Album" });
+  });
+
+  it("Plex and Plexamp: use Plex's artwork when it has some, else the Plex logo", () => {
+    const movie: Playback = { integration: "plex", key: "1", playing: true, title: "Home Video" };
+    expect(playbackActivity(movie, s, 0).imageUrl).toBe(PLEX_LOGO);
+    expect(playbackActivity(track, s, 0).imageUrl).toBe(PLEX_LOGO);
+    expect(playbackActivity({ ...track, imageUrl: "https://metadata-static.plex.tv/a.jpg" }, s, 0).imageUrl).toBe("https://metadata-static.plex.tv/a.jpg");
+    expect(playbackActivity({ ...yt, imageUrl: undefined }, s, 0).imageUrl).toBeUndefined();
   });
 
   it("puts the title on the profile line when asked", () => {

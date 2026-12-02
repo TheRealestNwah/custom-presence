@@ -32,9 +32,9 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 | Plexamp | Listening to *artist* | track | artist — album | — |
 | Spotify | Discord's native connection; plugin only toggles it | | | |
 
-- Every Activity shows elapsed time.
+- Every Activity shows a progress bar when the length is known (YouTube, YouTube Music, Plex, Plexamp), otherwise elapsed time.
 - Plex/Plexamp: "Sign in with Plex" PIN flow; server is the NAS on the LAN; only devices ticked as **This PC** count.
-- Artwork: Plex's public artwork links where available, otherwise the Plex/Plexamp logo. YouTube/Twitch thumbnails are public.
+- Artwork: Plex's public artwork links where available, otherwise the Plex logo (Plexamp has no public logo, so it uses Plex's too). YouTube/Twitch thumbnails are public.
 - Paused playback hides its Activity immediately.
 
 ## Showing Activities

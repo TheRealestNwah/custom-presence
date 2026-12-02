@@ -20,7 +20,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | Twitch | ✅ Tested and working: streamer, category, and time since the stream went live |
 | Plex | ✅ Tested and working, including the progress bar |
 | Plexamp | ✅ Tested and working |
-| Spotify switch | Not tested yet |
+| Spotify switch | ✅ Tested and working |
 
 > Windows only. Using BetterDiscord (any client mod) is against Discord's Terms of Service. Use it at your own risk.
 > See [AI disclosure](#ai-disclosure).

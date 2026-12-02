@@ -132,8 +132,9 @@ describe("playbackActivity layouts", () => {
     expect(a).toMatchObject({ name: "Heat", details: "1995" });
   });
 
-  it("Plexamp: track and artist — album", () => {
-    expect(playbackActivity(track, s, 0).activity).toMatchObject({ name: "Plexamp", type: ActivityType.Listening, details: "Song", state: "Artist — Album" });
+  it("Plexamp: named after the artist, track and artist — album", () => {
+    expect(playbackActivity(track, s, 0).activity).toMatchObject({ name: "Artist", type: ActivityType.Listening, details: "Song", state: "Artist — Album" });
+    expect(playbackActivity({ ...track, subtitle: undefined }, s, 0).activity).toMatchObject({ name: "Plexamp", state: "Album" });
   });
 
   it("puts the title on the profile line when asked", () => {

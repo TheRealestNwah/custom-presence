@@ -33,6 +33,8 @@ Several activities can show at once. Paused videos and songs disappear straight 
 - Firefox or Waterfox, for YouTube, YouTube Music and Twitch
 - A Plex account, for Plex and Plexamp
 
+Nothing else: the setup has everything in it (no Node.js or other runtime to install).
+
 ## Install
 
 1. Download **[CustomPresence-Setup.exe](https://github.com/TheRealestNwah/custom-presence/releases/latest/download/CustomPresence-Setup.exe)** and double-click it.
@@ -96,7 +98,7 @@ Once a day the plugin asks GitHub for the latest release. When there's a newer v
 
 ## Development
 
-Needs [Node.js](https://nodejs.org) 20 or newer, on Windows (the setup is built with the C# compiler that comes with Windows).
+Only for building it yourself. Using the plugin doesn't need any of this. Building needs [Node.js](https://nodejs.org) 20 or newer, on Windows (the setup is built with the C# compiler that comes with Windows).
 
 ```powershell
 git clone https://github.com/TheRealestNwah/custom-presence.git

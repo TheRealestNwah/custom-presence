@@ -27,10 +27,18 @@ export class ActivityClock {
   /**
    * A start time reported by the source (for a progress bar). Small jitter is ignored so Discord
    * isn't updated every poll; a seek moves it.
+   *
+   * With lagMs, the source's position can be up to that stale, which only ever makes the start
+   * look later than it is. Readings within that window don't count as a seek, and an earlier one
+   * (closer to the truth) replaces the kept start.
    */
-  steady(slot: string, start: number, toleranceMs = 2000): number {
+  steady(slot: string, start: number, toleranceMs = 2000, lagMs = 0): number {
     const prev = this.starts.get(slot);
-    if (prev && prev.key === STEADY && Math.abs(prev.start - start) <= toleranceMs) return prev.start;
+    if (prev && prev.key === STEADY) {
+      const diff = start - prev.start;
+      if (Math.abs(diff) <= toleranceMs) return prev.start;
+      if (diff > 0 && diff <= lagMs) return prev.start;
+    }
     this.starts.set(slot, { key: STEADY, start });
     return start;
   }
@@ -188,6 +196,12 @@ export function sortByPriority<T extends { activity: DiscordActivity }>(list: T[
   return [...list].sort((a, b) => (RANK[a.activity.type] ?? 9) - (RANK[b.activity.type] ?? 9));
 }
 
+/**
+ * Plex players report their position to the server every few seconds (up to 10), so the
+ * position /status/sessions gives can be that stale.
+ */
+const PLEX_LAG_MS: Partial<Record<Playback["integration"], number>> = { plex: 12_000, plexamp: 12_000 };
+
 /** Everything the plugin wants on the profile right now, primary first. */
 export function computeActivities(input: ComputeInput, clock: ActivityClock): DesiredActivity[] {
   const { settings, runningGames, playbacks, now, youtubeChannel } = input;
@@ -211,7 +225,7 @@ export function computeActivities(input: ComputeInput, clock: ActivityClock): De
     const start = ownChannel
       ? clock.startFor(slot, OWN_CHANNEL_KEY, now)
       : p.startedAt !== undefined
-        ? clock.steady(slot, p.startedAt)
+        ? clock.steady(slot, p.startedAt, undefined, PLEX_LAG_MS[p.integration] ?? 0)
         : clock.startFor(slot, p.key, now);
     out.push(playbackActivity(p, settings, start, youtubeChannel));
   }

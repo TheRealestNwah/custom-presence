@@ -114,16 +114,26 @@ describe("Plex", () => {
   };
 
   it("keeps only This PC players and maps types to Integrations", () => {
-    const out = parseSessions(sessions, ["pc", "amp"]);
+    const out = parseSessions(sessions, ["pc", "amp"], 0);
     expect(out).toEqual([
       expect.objectContaining({ integration: "plex", key: "10", title: "Pilot", showTitle: "Show", season: 1, episode: 1, playing: true }),
       expect.objectContaining({ integration: "plexamp", key: "12", subtitle: "Artist", extra: "Album", appName: "Plexamp", playing: false }),
     ]);
   });
 
+  it("reads the position and length for a progress bar", () => {
+    const item = { type: "movie", ratingKey: "11", title: "Film", Player: { machineIdentifier: "pc", state: "playing" } };
+    const parse = (extra: object) => parseSessions({ MediaContainer: { Metadata: [{ ...item, ...extra }] } }, ["pc"], 100_000)[0];
+    expect(parse({ viewOffset: 30_000, duration: 90_000 })).toMatchObject({ startedAt: 70_000, durationMs: 90_000 });
+    expect(parse({ viewOffset: 0, duration: 90_000 })).toMatchObject({ startedAt: 100_000, durationMs: 90_000 });
+    expect(parse({ duration: 90_000 })?.startedAt).toBeUndefined();
+    expect(parse({ viewOffset: 30_000 })?.durationMs).toBeUndefined();
+    expect(parse({ viewOffset: 30_000, duration: 0 })?.startedAt).toBeUndefined();
+  });
+
   it("handles empty or malformed responses", () => {
-    expect(parseSessions({}, ["pc"])).toEqual([]);
-    expect(parseSessions(null, ["pc"])).toEqual([]);
+    expect(parseSessions({}, ["pc"], 0)).toEqual([]);
+    expect(parseSessions(null, ["pc"], 0)).toEqual([]);
   });
 
   it("picks the show's guid for episodes and the album's for tracks", () => {

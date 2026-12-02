@@ -54,6 +54,8 @@ declare const BdApi: {
     removeStyle(id: string): void;
   };
   UI: {
+    /** A banner across the top of Discord. Returns a function that closes it. */
+    showNotice(content: string, options?: { type?: "info" | "success" | "warning" | "error"; buttons?: { label: string; onClick: () => void }[]; timeout?: number }): () => void;
     showToast(message: string, options?: { type?: "info" | "success" | "warning" | "error" }): void;
     /** content can be a React element. cancelText: null hides the cancel button. Returns the modal id. */
     showConfirmationModal(

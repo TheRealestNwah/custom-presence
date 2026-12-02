@@ -288,6 +288,8 @@ describe("normalizeSettings", () => {
     expect(s.helperPort).toBe(47823);
     expect(normalizeSettings({ helperPort: 1.5 }, () => "").helperPort).toBe(47823);
     expect(normalizeSettings({ helperPort: 5000 }, () => "").helperPort).toBe(5000);
+    expect(normalizeSettings({}, () => "").checkForUpdates).toBe(true);
+    expect(normalizeSettings({ checkForUpdates: false }, () => "").checkForUpdates).toBe(false);
   });
 
   it("keeps an existing Plex client id", () => {

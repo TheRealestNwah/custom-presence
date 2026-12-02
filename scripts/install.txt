@@ -29,13 +29,8 @@ What's in this zip
      It copies the helper to %LOCALAPPDATA%\CustomPresence and registers it with Firefox and Waterfox.
      To remove it later, run the same command with -Uninstall at the end.
 
-  b) Install the extension. It isn't signed by Mozilla, so first:
-       - open about:config in the browser
-       - set xpinstall.signatures.required to false
-     Then open the add-ons page (Ctrl+Shift+A) and drag custom-presence.xpi onto it. Click Add.
-     This works in Waterfox, Firefox Developer Edition, Nightly and ESR. Regular Firefox
-     ignores that setting: there, open about:debugging#/runtime/this-firefox, click
-     "Load Temporary Add-on" and pick custom-presence.xpi (needed again after each restart).
+  b) Install the extension: open the add-ons page (Ctrl+Shift+A), drag custom-presence.xpi
+     onto it and click Add. It's signed by Mozilla, so this works in regular Firefox too.
 
   c) Restart the browser and open a YouTube or Twitch tab. The plugin settings should say
      "Browser helper: connected".

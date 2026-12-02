@@ -1,7 +1,9 @@
 // Packages a build for a GitHub release (run `npm run build` first; `npm run package` does both):
-//   dist/custom-presence.xpi              the Waterfox extension
+//   dist/custom-presence.xpi              the extension: Mozilla-signed if `npm run sign` made
+//                                         signed/custom-presence-<version>.xpi, else unsigned
 //   dist/CustomPresence-<version>.zip     everything a user needs, plus install.txt
 import { zipSync } from "fflate";
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
@@ -17,7 +19,9 @@ async function filesIn(dir) {
   return out;
 }
 
-const xpi = zipSync(await filesIn("dist/extension"));
+const signedXpi = `signed/custom-presence-${pkg.version}.xpi`;
+const xpi = existsSync(signedXpi) ? await readFile(signedXpi) : zipSync(await filesIn("dist/extension"));
+console.log(existsSync(signedXpi) ? `using ${signedXpi}` : "extension is unsigned (run `npm run sign` to sign it)");
 await writeFile("dist/custom-presence.xpi", xpi);
 
 // Notepad-friendly line endings, with the version filled in.

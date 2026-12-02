@@ -14,7 +14,7 @@ BetterDiscord plugin that shows any program as a Discord activity, plus YouTube,
 
 ## Layout
 
-- `src/core/`: pure logic, no Discord/browser/Node APIs. Everything testable lives here (activity building, Plex parsing, tab parsing, native-messaging framing, Known Game search, settings).
+- `src/core/`: pure logic, no Discord/browser/Node APIs. Everything testable lives here (activity building, Plex parsing, tab parsing, native-messaging framing, Known Game search, settings, update check).
 - `src/plugin/`: the BetterDiscord plugin. Talks to Discord through `discord.ts` (Flux dispatcher, stores, `fetchAssetIds`) and `bdapi.d.ts` (minimal typings for the `BdApi` global).
 - `src/extension/`: Waterfox (Firefox MV2) extension. `content.ts` reads the page, `background.ts` relays to the helper.
 - `src/helper/`: native-messaging host (Node) that serves `GET http://127.0.0.1:47823/playback`, plus `install.ps1`.

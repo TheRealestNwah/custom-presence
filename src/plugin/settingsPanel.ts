@@ -393,6 +393,13 @@ export function SettingsPanel(props: { plugin: PluginLike }) {
         note: "Optional. Activities use this Discord application (create one at discord.com/developers/applications). Leave it empty unless images stop showing.",
         children: h(Text, { value: s.customAppId, placeholder: "123456789012345678", onChange: (v) => update({ customAppId: v.replace(/\D/g, "") }) }),
       }),
+      h(Toggle, {
+        id: "cp-updates",
+        name: "Check for updates",
+        note: `You have version ${__VERSION__}. Once a day, asks GitHub for the latest release and shows a notice when there's a newer one. Nothing is installed automatically.`,
+        value: s.checkForUpdates,
+        onChange: (checkForUpdates) => update({ checkForUpdates }),
+      }),
     ),
     h(
       Group,

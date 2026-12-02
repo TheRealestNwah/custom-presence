@@ -21,6 +21,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | Plex | ✅ Tested and working, including the progress bar |
 | Plexamp | ✅ Tested and working |
 | Spotify switch | ✅ Tested and working |
+| Update notice | Not tested yet: it can only show once a newer release exists |
 
 > Windows only. Using BetterDiscord (any client mod) is against Discord's Terms of Service. Use it at your own risk.
 > See [AI disclosure](#ai-disclosure).
@@ -83,6 +84,10 @@ The browser part has two pieces: a small browser extension that reads what your 
 1. In the plugin settings, click **Sign in with Plex** and approve it in the browser page that opens.
 2. The plugin finds your server (local network first).
 3. Start playing something in Plex or Plexamp on this PC, then tick that player under **This PC**. Playback on other devices (your phone, the TV) is never shown.
+
+## Updates
+
+Once a day the plugin asks GitHub for the latest release. When there's a newer version, a notice at the top of Discord links to its download page. It never installs anything by itself: download the new zip and follow its `install.txt`. Turn it off with **Check for updates** in the plugin settings.
 
 ## Troubleshooting
 

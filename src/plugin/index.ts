@@ -1,10 +1,12 @@
 import { ActivityClock, activeMappings, appNamesReplacedBy, computeActivities, filterDiscordActivities, SOCKET_PREFIX } from "../core/activity";
 import { normalizeSettings, type Settings } from "../core/settings";
+import { isNewer, LATEST_RELEASE_API, parseLatestRelease, updateCheckDue } from "../core/update";
 import type { DesiredActivity, DiscordActivity, Playback } from "../core/types";
 import {
   connectedAccountsStore,
   getLinkedYouTubeChannel,
   getRunningGames,
+  openExternal,
   localActivityStore,
   onConnectionOpen,
   PLUGIN,
@@ -19,6 +21,9 @@ import { SettingsPanel, STYLES } from "./settingsPanel";
 
 const BROWSER_POLL_MS = 5000;
 const PLEX_POLL_MS = 10000;
+// Look again every hour whether the daily update check is due, for Discord left open for days.
+const UPDATE_TICK_MS = 60 * 60 * 1000;
+const UPDATE_FIRST_DELAY_MS = 15_000;
 const NUDGE_SOCKET = `${SOCKET_PREFIX}:nudge`;
 
 const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
@@ -36,6 +41,7 @@ export default class CustomPresence {
   private revision = 0;
   private timers: ReturnType<typeof setInterval>[] = [];
   private cleanups: (() => void)[] = [];
+  private closeUpdateNotice?: () => void;
   private pauseButton = new PauseButton(
     () => this.settings.paused,
     () => this.update({ paused: !this.settings.paused }),
@@ -67,6 +73,9 @@ export default class CustomPresence {
     this.timers.push(setInterval(() => void this.pollPlex(), PLEX_POLL_MS));
     void this.pollBrowser();
     void this.pollPlex();
+    const firstCheck = setTimeout(() => void this.checkForUpdate(), UPDATE_FIRST_DELAY_MS);
+    this.cleanups.push(() => clearTimeout(firstCheck));
+    this.timers.push(setInterval(() => void this.checkForUpdate(), UPDATE_TICK_MS));
     this.pauseButton.inject();
     this.render();
   }
@@ -82,6 +91,8 @@ export default class CustomPresence {
     BdApi.Patcher.unpatchAll(PLUGIN);
     BdApi.DOM.removeStyle(PLUGIN);
     this.pauseButton.remove();
+    this.closeUpdateNotice?.();
+    this.closeUpdateNotice = undefined;
     this.nudge();
   }
 
@@ -108,6 +119,36 @@ export default class CustomPresence {
       void this.pollBrowser();
     }
     this.render();
+  }
+
+  /** At most once a day: ask GitHub for the latest release and show a notice if it's newer. */
+  private async checkForUpdate(): Promise<void> {
+    if (!this.settings.checkForUpdates || this.closeUpdateNotice) return;
+    const now = Date.now();
+    if (!updateCheckDue(BdApi.Data.load(PLUGIN, "lastUpdateCheck"), now)) return;
+    BdApi.Data.save(PLUGIN, "lastUpdateCheck", now);
+    try {
+      const res = await BdApi.Net.fetch(LATEST_RELEASE_API, { headers: { Accept: "application/vnd.github+json" }, timeout: 10_000 });
+      if (!res.ok) return;
+      const latest = parseLatestRelease(await res.json());
+      if (!latest || !isNewer(latest.version, __VERSION__) || !this.settings.checkForUpdates) return;
+      const close = BdApi.UI.showNotice(`Custom Presence ${latest.version} is out (you have ${__VERSION__}).`, {
+        type: "info",
+        buttons: [
+          {
+            label: "Download",
+            onClick: () => {
+              openExternal(latest.url);
+              close();
+              this.closeUpdateNotice = undefined;
+            },
+          },
+        ],
+      });
+      this.closeUpdateNotice = close;
+    } catch (e) {
+      BdApi.Logger.warn(PLUGIN, "Update check failed", e);
+    }
   }
 
   /** Run one part of start-up; if Discord changed something, warn once instead of failing the whole plugin. */

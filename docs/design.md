@@ -43,6 +43,11 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 - **Pause All** sits in the channel header toolbar (next to pins and the member list) and in plugin settings. Right-clicking the button opens the settings panel in a modal.
 - Updates only when something changes, re-sent after Discord reconnects.
 
+## Updates
+
+- Not in the BetterDiscord store: its guidelines don't accept AI-written plugins. Releases are on GitHub.
+- Once a day (toggle, on by default) the plugin reads GitHub's latest release and shows a notice linking to it when it's newer. Nothing installs automatically.
+
 ## Repo conventions
 
 - TypeScript, typecheck + lint + tests in CI as required checks on `main`.

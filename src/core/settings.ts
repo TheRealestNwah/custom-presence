@@ -20,6 +20,8 @@ export interface Settings {
   /** Discord application id used for images on activities not linked to a Known Game. */
   customAppId: string;
   helperPort: number;
+  /** Once a day, ask GitHub for the latest release and show a notice when it's newer. */
+  checkForUpdates: boolean;
   integrations: Record<IntegrationId, boolean>;
   mappings: Mapping[];
   plex: PlexSettings;
@@ -34,6 +36,7 @@ export function defaultSettings(makeId: () => string): Settings {
     youtubeOwnChannel: false,
     customAppId: "",
     helperPort: DEFAULT_HELPER_PORT,
+    checkForUpdates: true,
     integrations: { youtube: true, youtubeMusic: true, twitch: true, plex: true, plexamp: true, spotify: true },
     mappings: [],
     plex: { clientId: makeId(), thisPcDevices: [] },
@@ -60,6 +63,7 @@ export function normalizeSettings(stored: unknown, makeId: () => string): Settin
     youtubeOwnChannel: typeof s.youtubeOwnChannel === "boolean" ? s.youtubeOwnChannel : base.youtubeOwnChannel,
     customAppId: typeof s.customAppId === "string" ? s.customAppId : base.customAppId,
     helperPort: Number.isInteger(s.helperPort) && s.helperPort! > 0 && s.helperPort! < 65536 ? s.helperPort! : base.helperPort,
+    checkForUpdates: typeof s.checkForUpdates === "boolean" ? s.checkForUpdates : base.checkForUpdates,
     integrations: { ...base.integrations, ...(s.integrations ?? {}) },
     mappings: Array.isArray(s.mappings) ? s.mappings.filter(isMapping) : [],
     plex: {

@@ -13,7 +13,7 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 |---|---|
 | **BetterDiscord plugin** (TypeScript, bundled to `.plugin.js`) | Settings UI, Mappings, Plex/Plexamp polling, Spotify toggle, publishing Activities |
 | **Browser extension** (Firefox MV2 WebExtension, signed by Mozilla as unlisted; Firefox, Waterfox and other Firefox-based browsers) | Reads YouTube / YouTube Music / Twitch tabs, ignoring private windows |
-| **Helper** (native-messaging host) | Started by the browser; relays tab playback to the plugin over localhost. Installer script registers it. |
+| **Helper** (native-messaging host) | Started by the browser; relays tab playback to the plugin over localhost. The same exe as the setup, which registers it ([ADR 0002](adr/0002-setup-exe-in-csharp.md)). |
 
 ## Mappings
 
@@ -46,7 +46,7 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 ## Updates
 
 - Not in the BetterDiscord store: its guidelines don't accept AI-written plugins. Releases are on GitHub.
-- Once a day (toggle, on by default) the plugin reads GitHub's latest release and shows a notice linking to it when it's newer. Nothing installs automatically.
+- Once a day (toggle, on by default) the plugin reads GitHub's latest release and shows a notice when it's newer; its Download button gets that release's `CustomPresence-Setup.exe`. Nothing installs automatically.
 
 ## Repo conventions
 

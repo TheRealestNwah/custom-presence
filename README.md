@@ -22,6 +22,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | Plexamp | ✅ Tested and working |
 | Spotify switch | ✅ Tested and working |
 | Update notice | Not tested yet: it can only show once a newer release exists |
+| Setup (`CustomPresence-Setup.exe`) | Not tested yet |
 
 > Windows only. Using BetterDiscord (any client mod) is against Discord's Terms of Service. Use it at your own risk.
 > See [AI disclosure](#ai-disclosure).
@@ -29,25 +30,27 @@ Several activities can show at once. Paused videos and songs disappear straight 
 ## What you need
 
 - Discord with [BetterDiscord](https://betterdiscord.app) installed
-- [Node.js](https://nodejs.org) 20 or newer (to build, and to run the browser helper)
-- Firefox or Waterfox (or another Firefox-based browser), for YouTube, YouTube Music and Twitch
+- Firefox or Waterfox, for YouTube, YouTube Music and Twitch
 - A Plex account, for Plex and Plexamp
 
-## Build
+## Install
 
-Or skip building: the [latest release](https://github.com/TheRealestNwah/custom-presence/releases/latest) has a zip with everything built, plus an `install.txt` with the steps.
+1. Download **[CustomPresence-Setup.exe](https://github.com/TheRealestNwah/custom-presence/releases/latest/download/CustomPresence-Setup.exe)** and double-click it.
+2. Windows may say "Windows protected your PC", because the setup isn't code-signed (that costs money every year). Click **More info**, then **Run anyway**.
+3. Click **Yes, install**. Setup puts the plugin in BetterDiscord's plugins folder and installs the browser helper. Nothing needs admin rights, and nothing else needs installing.
+4. For YouTube, YouTube Music and Twitch: click **Add to Firefox** (or Waterfox) on the last screen, click **Add** in the browser, then restart the browser. Skip this if you only use Plex, Plexamp or programs as games.
+5. In Discord: User Settings → Plugins, turn on **CustomPresence** and open its settings.
 
-```powershell
-git clone https://github.com/TheRealestNwah/custom-presence.git
-cd custom-presence
-npm ci
-npm run build
-```
+To update, run the new version's setup the same way. To uninstall, use Windows' **Installed apps** (or run setup again and click **Uninstall**). Your plugin settings are kept.
 
-## Install the plugin
+<details>
+<summary>Installing by hand instead</summary>
 
-1. Copy `dist\CustomPresence.plugin.js` into BetterDiscord's plugins folder (Discord → User Settings → Plugins → **Open Plugins Folder**).
-2. Turn on **CustomPresence** in the plugin list and open its settings.
+The [release](https://github.com/TheRealestNwah/custom-presence/releases/latest) also has the two pieces on their own:
+
+- `CustomPresence.plugin.js`: copy it into BetterDiscord's plugins folder (Discord → User Settings → Plugins → **Open Plugins Folder**). This is all Plex, Plexamp, programs as games and the Spotify switch need.
+- `custom-presence.xpi`: drag it onto the browser's add-ons page (Ctrl+Shift+A) and click **Add**. It's signed by Mozilla, so it works in regular Firefox too. It needs the browser helper, which only the setup installs.
+</details>
 
 ### Pictures for custom activities (optional)
 
@@ -67,17 +70,9 @@ While the program runs, the Mapping's activity replaces the one Discord would no
 
 ## YouTube, YouTube Music and Twitch (Firefox or Waterfox)
 
-The browser part has two pieces: a small browser extension that reads what your tabs are playing, and a helper that the browser starts to pass that on to Discord. Private windows are always ignored.
+The browser part has two pieces: a small browser extension that reads what your tabs are playing, and a helper (installed by the setup, in `%LOCALAPPDATA%\CustomPresence`) that the browser starts to pass that on to Discord. Private windows are always ignored.
 
-1. Install the helper (once):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File dist\helper\install.ps1
-   ```
-   It copies the helper to `%LOCALAPPDATA%\CustomPresence` and registers it with both Firefox and Waterfox. `-Uninstall` removes it.
-2. Install the extension: open the add-ons page (Ctrl+Shift+A), drag `custom-presence.xpi` from the [release zip](https://github.com/TheRealestNwah/custom-presence/releases/latest) onto it and click **Add**. It's signed by Mozilla, so it works in any Firefox-based browser, regular Firefox included.
-
-   An extension you build yourself isn't signed. Either load it as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `dist\extension\manifest.json`, gone when the browser restarts), or in `about:config` set `xpinstall.signatures.required` to `false` and drag in `dist\custom-presence.xpi` (Waterfox, Firefox Developer Edition, Nightly and ESR only).
-3. Restart the browser. The plugin settings should show **Browser helper: connected** once a YouTube or Twitch tab is open.
+Once the extension is added and the browser restarted, the plugin settings show **Browser helper: connected** while a YouTube or Twitch tab is open.
 
 ## Plex and Plexamp
 
@@ -87,7 +82,7 @@ The browser part has two pieces: a small browser extension that reads what your 
 
 ## Updates
 
-Once a day the plugin asks GitHub for the latest release. When there's a newer version, a notice at the top of Discord links to its download page. It never installs anything by itself: download the new zip and follow its `install.txt`. Turn it off with **Check for updates** in the plugin settings.
+Once a day the plugin asks GitHub for the latest release. When there's a newer version, a notice at the top of Discord links to its download page. **Download** gets the new setup; run it to update. It never installs anything by itself. Turn it off with **Check for updates** in the plugin settings.
 
 ## Troubleshooting
 
@@ -95,18 +90,23 @@ Once a day the plugin asks GitHub for the latest release. When there's a newer v
 | --- | --- |
 | A Mapping does nothing | The program must be in Registered Games and the exe name must match (case doesn't matter). |
 | No picture on a custom activity | Set the Discord Application ID (see above), or link a Known Game. |
-| Browser helper: not running | Run `install.ps1` again, make sure Node is installed, restart the browser. |
+| Browser helper: not running | Run the setup again, check the extension is added in the browser, restart the browser. |
 | Plex shows nothing | Tick the player under This PC, and check the Plex integration is on. |
 | Pause button missing | Discord changed its layout; Pause All is still in the plugin settings. Please open an issue. |
 
 ## Development
 
+Needs [Node.js](https://nodejs.org) 20 or newer, on Windows (the setup is built with the C# compiler that comes with Windows).
+
 ```powershell
+git clone https://github.com/TheRealestNwah/custom-presence.git
+cd custom-presence
 npm ci
 npm run check   # typecheck, lint, tests
-npm run build
-npm run package # the release zip, in dist
+npm run package # builds everything, including dist\CustomPresence-Setup.exe
 ```
+
+An extension you build yourself isn't signed, so Firefox won't keep it installed. Either load it as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `dist\extension\manifest.json`, gone when the browser restarts), or in `about:config` set `xpinstall.signatures.required` to `false` (Waterfox, Firefox Developer Edition, Nightly and ESR only).
 
 See [CLAUDE.md](CLAUDE.md) for the layout, and [docs/design.md](docs/design.md) for the design. Not affiliated with Discord, Plex, Google or Twitch.
 

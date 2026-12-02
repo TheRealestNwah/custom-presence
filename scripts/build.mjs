@@ -1,7 +1,6 @@
 // Builds the three pieces into dist/:
 //   dist/CustomPresence.plugin.js  BetterDiscord plugin (copy into BD's plugins folder)
 //   dist/extension/                Waterfox extension (load or zip as an .xpi)
-//   dist/helper/                   local helper + installer
 import { build } from "esbuild";
 import { copyFile, mkdir, readFile, rm } from "node:fs/promises";
 
@@ -38,16 +37,7 @@ await Promise.all([
     format: "iife",
     platform: "browser",
   }),
-  build({
-    ...common,
-    entryPoints: ["src/helper/main.ts"],
-    outfile: "dist/helper/helper.cjs",
-    format: "cjs",
-    platform: "node",
-    target: "node20",
-  }),
 ]);
 
 await mkdir("dist/extension", { recursive: true });
 await copyFile("src/extension/manifest.json", "dist/extension/manifest.json");
-await copyFile("src/helper/install.ps1", "dist/helper/install.ps1");

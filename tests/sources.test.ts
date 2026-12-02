@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseTab, parseUptime } from "../src/core/browser";
 import { searchKnownGames } from "../src/core/knownGames";
-import { encodeFrame, FrameDecoder } from "../src/core/nativeMessaging";
 import { artworkGuid, guidId, parseResources, parseSessions, providerThumb, serverUris } from "../src/core/plex";
 
 describe("parseUptime", () => {
@@ -156,18 +155,6 @@ describe("Plex", () => {
     expect(servers.map((s) => s.name)).toEqual(["NAS"]);
     expect(players).toEqual([{ id: "pc", name: "My PC", product: "Plex for Windows", platform: undefined }]);
     expect(serverUris(servers[0]!)).toEqual(["http://192.168.1.5:32400", "https://remote", "https://relay"]);
-  });
-});
-
-describe("native messaging frames", () => {
-  it("round-trips messages split across chunks", () => {
-    const a = encodeFrame({ type: "playback", items: [] });
-    const b = encodeFrame({ hello: "wörld" });
-    const all = new Uint8Array([...a, ...b]);
-    const d = new FrameDecoder();
-    expect(d.push(all.subarray(0, 3))).toEqual([]);
-    expect(d.push(all.subarray(3, a.length + 2))).toEqual([{ type: "playback", items: [] }]);
-    expect(d.push(all.subarray(a.length + 2))).toEqual([{ hello: "wörld" }]);
   });
 });
 

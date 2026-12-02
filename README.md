@@ -19,7 +19,7 @@ Several activities can show at once. Paused videos and songs disappear straight 
 | YouTube Music | ✅ Tested and working: the member list shows the artist, and it keeps showing while you browse other pages |
 | Twitch | ✅ Tested and working: streamer, category, and time since the stream went live |
 | Plex | ✅ Tested and working, including the progress bar |
-| Plexamp | Not tested yet |
+| Plexamp | ✅ Tested and working |
 | Spotify switch | Not tested yet |
 
 > Windows only. Using BetterDiscord (any client mod) is against Discord's Terms of Service. Use it at your own risk.

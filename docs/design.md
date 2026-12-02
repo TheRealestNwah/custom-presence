@@ -29,7 +29,7 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 | YouTube Music | Listening to *artist* | song | artist | — |
 | Twitch | Watching Twitch | streamer | category/game | Watch stream |
 | Plex | Watching *show/movie* (hides Discord's own "Playing Plex") | S2E5 · episode title | — | — |
-| Plexamp | Listening to Plexamp | track | artist — album | — |
+| Plexamp | Listening to *artist* | track | artist — album | — |
 | Spotify | Discord's native connection; plugin only toggles it | | | |
 
 - Every Activity shows elapsed time.

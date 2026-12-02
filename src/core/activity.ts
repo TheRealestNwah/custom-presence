@@ -166,7 +166,8 @@ export function playbackActivity(p: Playback, settings: Settings, start: number,
     case "plexamp":
       activity = {
         ...base,
-        name: p.appName ?? "Plexamp",
+        // Like YouTube Music: the name is what the member list shows, so use the artist.
+        name: p.subtitle || p.appName || "Plexamp",
         type: ActivityType.Listening,
         details: p.title,
         state: [p.subtitle, p.extra].filter(Boolean).join(" — ") || undefined,

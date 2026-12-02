@@ -12,7 +12,7 @@ Agreed 2026-11-27. Terms are defined in [GLOSSARY.md](../GLOSSARY.md); the brows
 | Piece | Job |
 |---|---|
 | **BetterDiscord plugin** (TypeScript, bundled to `.plugin.js`) | Settings UI, Mappings, Plex/Plexamp polling, Spotify toggle, publishing Activities |
-| **Browser extension** (Firefox MV2 WebExtension, unsigned; Firefox, Waterfox and other Firefox-based browsers) | Reads YouTube / YouTube Music / Twitch tabs, ignoring private windows |
+| **Browser extension** (Firefox MV2 WebExtension, signed by Mozilla as unlisted; Firefox, Waterfox and other Firefox-based browsers) | Reads YouTube / YouTube Music / Twitch tabs, ignoring private windows |
 | **Helper** (native-messaging host) | Started by the browser; relays tab playback to the plugin over localhost. Installer script registers it. |
 
 ## Mappings

@@ -73,9 +73,9 @@ The browser part has two pieces: a small browser extension that reads what your 
    powershell -ExecutionPolicy Bypass -File dist\helper\install.ps1
    ```
    It copies the helper to `%LOCALAPPDATA%\CustomPresence` and registers it with both Firefox and Waterfox. `-Uninstall` removes it.
-2. Install the extension. It isn't signed by Mozilla, so either:
-   - **Try it now (any Firefox-based browser):** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `dist\extension\manifest.json` (gone when the browser restarts), or
-   - **Keep it:** in `about:config` set `xpinstall.signatures.required` to `false`, then drag `custom-presence.xpi` (from the release zip, or `npm run package`) into the browser. This works in Waterfox, Firefox Developer Edition, Nightly and ESR. Regular Firefox ignores that setting, so there you'd load it as a temporary add-on after each restart.
+2. Install the extension: open the add-ons page (Ctrl+Shift+A), drag `custom-presence.xpi` from the [release zip](https://github.com/TheRealestNwah/custom-presence/releases/latest) onto it and click **Add**. It's signed by Mozilla, so it works in any Firefox-based browser, regular Firefox included.
+
+   An extension you build yourself isn't signed. Either load it as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `dist\extension\manifest.json`, gone when the browser restarts), or in `about:config` set `xpinstall.signatures.required` to `false` and drag in `dist\custom-presence.xpi` (Waterfox, Firefox Developer Edition, Nightly and ESR only).
 3. Restart the browser. The plugin settings should show **Browser helper: connected** once a YouTube or Twitch tab is open.
 
 ## Plex and Plexamp

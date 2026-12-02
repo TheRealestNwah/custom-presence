@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "description": "Tells the Custom Presence BetterDiscord plugin what YouTube, YouTube Music and Twitch tabs are playing.",
   "browser_specific_settings": {
-    "gecko": { "id": "custom-presence@therealestnwah" }
+    "gecko": {
+      "id": "custom-presence@therealestnwah",
+      "data_collection_permissions": { "required": ["none"] }
+    }
   },
   "permissions": ["nativeMessaging", "tabs"],
   "background": { "scripts": ["background.js"], "persistent": true },

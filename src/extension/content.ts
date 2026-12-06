@@ -1,7 +1,7 @@
 // Runs in YouTube, YouTube Music and Twitch tabs. Reads what's playing from the page and
 // tells the background script whenever it changes (and every few seconds as a heartbeat).
 
-import { parseUptime, type TabInfo } from "../core/browser";
+import { parseUptime, youtubeVideoId, youtubeVisibility, type TabInfo, type YoutubeVisibility } from "../core/browser";
 
 const HEARTBEAT_MS = 5000;
 const MAX_DURATION_S = 12 * 60 * 60; // longer than this is a live stream's buffer, not a video
@@ -62,6 +62,24 @@ function isLive(host: string): boolean {
   return !!document.querySelector(".ytp-live, ytd-badge-supported-renderer .badge-style-type-live-now-alternate");
 }
 
+/**
+ * Whether the video is public, from the player's own data. Content scripts see the page through
+ * Xray wrappers, so the page's player methods are only reachable via `wrappedJSObject` (Firefox).
+ */
+function youtubePageVisibility(): YoutubeVisibility {
+  const id = youtubeVideoId(new URL(location.href));
+  for (const el of document.querySelectorAll("#movie_player, #shorts-player")) {
+    try {
+      const player = (el as unknown as { wrappedJSObject?: { getPlayerResponse?: () => unknown } }).wrappedJSObject;
+      const visibility = youtubeVisibility(player?.getPlayerResponse?.(), id);
+      if (visibility !== "unknown") return visibility;
+    } catch {
+      // Player not ready, or YouTube changed it: stays unknown, so nothing is shown.
+    }
+  }
+  return "unknown";
+}
+
 function read(): TabInfo {
   const host = location.hostname;
   const video = mainVideo();
@@ -86,6 +104,7 @@ function read(): TabInfo {
     // "Marques Brownlee\n and The Studio" → "Marques Brownlee and The Studio"
     info.channel = text(...YT_CHANNEL_TEXT)?.replace(/\s+/g, " ").trim() || undefined;
     info.channelUrl = link(...YT_CHANNEL_HREF);
+    info.visibility = youtubePageVisibility();
   } else if (host.endsWith("twitch.tv")) {
     info.title = text('[data-a-target="stream-title"]') ?? meta("og:description");
     info.channel = text('[data-a-target="stream-info-card-component"] h1') ?? text("h1.tw-title") ?? text('a[data-a-target="user-channel-header-item"] h1');

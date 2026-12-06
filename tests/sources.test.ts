@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTab, parseUptime } from "../src/core/browser";
+import { parseTab, parseUptime, youtubeVisibility } from "../src/core/browser";
 import { searchKnownGames } from "../src/core/knownGames";
 import { artworkGuid, guidId, parseResources, parseSessions, providerThumb, serverUris } from "../src/core/plex";
 
@@ -15,9 +15,29 @@ describe("parseUptime", () => {
   });
 });
 
+describe("youtubeVisibility", () => {
+  const response = (videoId: string, isPrivate: unknown, isUnlisted: unknown) => ({
+    videoDetails: { videoId, isPrivate },
+    microformat: { playerMicroformatRenderer: { isUnlisted } },
+  });
+
+  it("reads public, private and unlisted from the player response", () => {
+    expect(youtubeVisibility(response("abc", false, false), "abc")).toBe("public");
+    expect(youtubeVisibility(response("abc", true, false), "abc")).toBe("private");
+    expect(youtubeVisibility(response("abc", false, true), "abc")).toBe("unlisted");
+  });
+
+  it("is unknown when the response is for another video, incomplete, or missing", () => {
+    expect(youtubeVisibility(response("old", false, false), "abc")).toBe("unknown");
+    expect(youtubeVisibility({ videoDetails: { videoId: "abc", isPrivate: false } }, "abc")).toBe("unknown");
+    expect(youtubeVisibility(undefined, "abc")).toBe("unknown");
+    expect(youtubeVisibility(response("abc", false, false), undefined)).toBe("unknown");
+  });
+});
+
 describe("parseTab", () => {
   it("reads a YouTube watch page and strips the ' - YouTube' suffix", () => {
-    expect(parseTab({ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1", playing: true, title: "Song - YouTube", channel: "Rick" })).toMatchObject({
+    expect(parseTab({ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1", visibility: "public", playing: true, title: "Song - YouTube", channel: "Rick" })).toMatchObject({
       integration: "youtube",
       key: "dQw4w9WgXcQ",
       title: "Song",
@@ -28,25 +48,34 @@ describe("parseTab", () => {
   });
 
   it("reads Shorts", () => {
-    expect(parseTab({ url: "https://www.youtube.com/shorts/abc123", playing: true, title: "Short" })?.key).toBe("abc123");
+    expect(parseTab({ url: "https://www.youtube.com/shorts/abc123", visibility: "public", playing: true, title: "Short" })?.key).toBe("abc123");
   });
 
   it("keeps a YouTube channel link only if it stays on YouTube", () => {
-    const base = { url: "https://www.youtube.com/watch?v=abc", playing: true, title: "Video" };
+    const base = { url: "https://www.youtube.com/watch?v=abc", visibility: "public" as const, playing: true, title: "Video" };
     expect(parseTab({ ...base, channelUrl: "https://www.youtube.com/@someone" })?.subtitleUrl).toBe("https://www.youtube.com/@someone");
     expect(parseTab({ ...base, channelUrl: "https://evil.example/@someone" })?.subtitleUrl).toBeUndefined();
     expect(parseTab({ ...base, channelUrl: "javascript:alert(1)" })?.subtitleUrl).toBeUndefined();
   });
 
   it("strips the notification count and suffix from a YouTube tab title", () => {
-    expect(parseTab({ url: "https://www.youtube.com/watch?v=abc", playing: true, title: "(12) New Studio Tour - YouTube" })?.title).toBe("New Studio Tour");
+    expect(parseTab({ url: "https://www.youtube.com/watch?v=abc", visibility: "public", playing: true, title: "(12) New Studio Tour - YouTube" })?.title).toBe("New Studio Tour");
   });
 
   it("passes progress through only when it makes sense", () => {
-    const base = { url: "https://www.youtube.com/watch?v=abc", playing: true, title: "Video" };
+    const base = { url: "https://www.youtube.com/watch?v=abc", visibility: "public" as const, playing: true, title: "Video" };
     expect(parseTab({ ...base, startedAt: 5000, durationMs: 60000 })).toMatchObject({ startedAt: 5000, durationMs: 60000 });
     expect(parseTab({ ...base, startedAt: 5000 })).not.toHaveProperty("startedAt");
     expect(parseTab({ ...base, startedAt: 5000, durationMs: 0 })).not.toHaveProperty("durationMs");
+  });
+
+  it("never shows a YouTube video that isn't confirmed public", () => {
+    const base = { url: "https://www.youtube.com/watch?v=abc", playing: true, title: "My unreleased video - YouTube" };
+    expect(parseTab({ ...base, visibility: "private" })).toBeNull();
+    expect(parseTab({ ...base, visibility: "unlisted" })).toBeNull();
+    expect(parseTab({ ...base, visibility: "unknown" })).toBeNull();
+    expect(parseTab(base)).toBeNull();
+    expect(parseTab({ ...base, visibility: "public" })?.key).toBe("abc");
   });
 
   it("treats music.youtube.com as YouTube Music", () => {

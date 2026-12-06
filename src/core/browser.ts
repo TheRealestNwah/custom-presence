@@ -21,6 +21,34 @@ export interface TabInfo {
   startedAt?: number;
   /** Video length in ms, rounded to the second. Absent for live streams and ads. */
   durationMs?: number;
+  /**
+   * YouTube only: who can see the video. Anything but "public" (including missing) keeps it off
+   * Discord, so a private or unlisted upload can't leak through the activity.
+   */
+  visibility?: YoutubeVisibility;
+}
+
+export type YoutubeVisibility = "public" | "unlisted" | "private" | "unknown";
+
+/** The bits of YouTube's player response (`#movie_player.getPlayerResponse()`) that say who can see a video. */
+interface PlayerResponse {
+  videoDetails?: { videoId?: unknown; isPrivate?: unknown };
+  microformat?: { playerMicroformatRenderer?: { isUnlisted?: unknown } };
+}
+
+/**
+ * Who can see the video, from YouTube's player response. "unknown" unless the response is for
+ * this video: after in-page navigation the player can still hold the previous one for a moment.
+ */
+export function youtubeVisibility(response: unknown, videoId: string | undefined): YoutubeVisibility {
+  const r = response as PlayerResponse | null | undefined;
+  const details = r?.videoDetails;
+  if (!videoId || !details || details.videoId !== videoId) return "unknown";
+  if (details.isPrivate === true) return "private";
+  const unlisted = r?.microformat?.playerMicroformatRenderer?.isUnlisted;
+  if (unlisted === true) return "unlisted";
+  if (details.isPrivate === false && unlisted === false) return "public";
+  return "unknown";
 }
 
 /** Twitch's uptime counter ("9:33:00", "12:05") in ms, or undefined if it doesn't look like one. */
@@ -54,7 +82,7 @@ const TWITCH_RESERVED = new Set([
 
 const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-function youtubeVideoId(u: URL): string | undefined {
+export function youtubeVideoId(u: URL): string | undefined {
   if (u.hostname === "youtu.be") return u.pathname.slice(1) || undefined;
   if (u.pathname === "/watch") return u.searchParams.get("v") ?? undefined;
   const m = /^\/(?:shorts|live|embed)\/([\w-]+)/.exec(u.pathname);
@@ -110,7 +138,8 @@ export function parseTab(info: TabInfo, now = Date.now()): Playback | null {
     const id = youtubeVideoId(u);
     // Tab titles look like "(3) Video title - YouTube"; the number is unread notifications.
     const title = stripSuffix(info.title?.replace(/^\(\d+\+?\)\s*/, ""), /\s*-\s*YouTube$/);
-    if (!id || !title) return null;
+    // Private, unlisted, or not yet known: never show it.
+    if (!id || !title || info.visibility !== "public") return null;
     return {
       integration: "youtube",
       key: id,

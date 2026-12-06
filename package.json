@@ -1,6 +1,6 @@
 {
   "name": "custom-presence",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "BetterDiscord plugin that shows any program as a game, plus YouTube, YouTube Music, Twitch, Plex and Plexamp presence",
   "license": "MIT",

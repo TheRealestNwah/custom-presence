@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTab, parseUptime, youtubeVisibility } from "../src/core/browser";
+import { parseTab, parseUptime, youtubeChannel, youtubeVisibility } from "../src/core/browser";
 import { searchKnownGames } from "../src/core/knownGames";
 import { artworkGuid, guidId, parseResources, parseSessions, providerThumb, serverUris } from "../src/core/plex";
 
@@ -32,6 +32,24 @@ describe("youtubeVisibility", () => {
     expect(youtubeVisibility({ videoDetails: { videoId: "abc", isPrivate: false } }, "abc")).toBe("unknown");
     expect(youtubeVisibility(undefined, "abc")).toBe("unknown");
     expect(youtubeVisibility(response("abc", false, false), undefined)).toBe("unknown");
+  });
+});
+
+describe("youtubeChannel", () => {
+  const response = { videoDetails: { videoId: "abc", author: "Real", channelId: "UC1" } };
+
+  it("replaces a page name that isn't the video's channel", () => {
+    expect(youtubeChannel(response, "abc", { channel: "Me", channelUrl: "https://www.youtube.com/@me" })).toEqual({
+      channel: "Real",
+      channelUrl: "https://www.youtube.com/channel/UC1",
+    });
+  });
+
+  it("keeps the page's text when it includes the author, or the response is for another video", () => {
+    const both = { channel: "Real and Guest" };
+    expect(youtubeChannel(response, "abc", both)).toBe(both);
+    const page = { channel: "Me" };
+    expect(youtubeChannel(response, "xyz", page)).toBe(page);
   });
 });
 

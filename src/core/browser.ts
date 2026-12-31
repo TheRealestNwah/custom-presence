@@ -32,7 +32,7 @@ export type YoutubeVisibility = "public" | "unlisted" | "private" | "unknown";
 
 /** The bits of YouTube's player response (`#movie_player.getPlayerResponse()`) that say who can see a video. */
 interface PlayerResponse {
-  videoDetails?: { videoId?: unknown; isPrivate?: unknown };
+  videoDetails?: { videoId?: unknown; isPrivate?: unknown; author?: unknown; channelId?: unknown };
   microformat?: { playerMicroformatRenderer?: { isUnlisted?: unknown } };
 }
 
@@ -49,6 +49,23 @@ export function youtubeVisibility(response: unknown, videoId: string | undefined
   if (unlisted === true) return "unlisted";
   if (details.isPrivate === false && unlisted === false) return "public";
   return "unknown";
+}
+
+/**
+ * The video's channel. The page's own text wins, as it names every uploader ("A and B"), but only
+ * if it includes the player's author: the page can show another channel's name for this video.
+ */
+export function youtubeChannel(
+  response: unknown,
+  videoId: string | undefined,
+  page: Pick<TabInfo, "channel" | "channelUrl">,
+): Pick<TabInfo, "channel" | "channelUrl"> {
+  const details = (response as PlayerResponse | null | undefined)?.videoDetails;
+  const author = details?.author;
+  if (!videoId || details?.videoId !== videoId || typeof author !== "string" || !author) return page;
+  if (page.channel?.includes(author)) return page;
+  const id = details.channelId;
+  return { channel: author, channelUrl: typeof id === "string" ? `https://www.youtube.com/channel/${encodeURIComponent(id)}` : undefined };
 }
 
 /** Twitch's uptime counter ("9:33:00", "12:05") in ms, or undefined if it doesn't look like one. */
